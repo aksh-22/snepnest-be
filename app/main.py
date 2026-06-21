@@ -7,12 +7,14 @@ from app.clip_engine.model import EMBED_DIM
 from app.dependencies import (
     MAX_EMBED_IMAGES,
     MAX_SCAN_IMAGES,
+    ScanUpload,
     image_uploads,
     require_clip_loaded,
+    scan_uploads,
 )
 from app.reference_manager.instance import reference_manager
 from app.scanner.instance import scanner
-from app.schemas import EmbedResponse, HealthResponse, ScanResponse
+from app.schemas import EmbedResponse, HealthResponse, ScanResponse, ScanResult
 
 
 @asynccontextmanager
@@ -66,13 +68,17 @@ async def embed_images(
 @app.post("/scan", response_model=ScanResponse)
 async def scan_images(
     _: None = Depends(require_clip_loaded),
-    images_bytes: list[bytes] = Depends(image_uploads(MAX_SCAN_IMAGES)),
+    upload: ScanUpload = Depends(scan_uploads(MAX_SCAN_IMAGES)),
 ) -> ScanResponse:
     try:
-        scores = scanner.scan_images(images_bytes)
+        scores = scanner.scan_images(upload.images_bytes)
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid image: {exc}") from exc
 
-    return ScanResponse(scores=scores, count=len(scores))
+    results = [
+        ScanResult(path=path, score=score)
+        for path, score in zip(upload.paths, scores, strict=True)
+    ]
+    return ScanResponse(results=results, count=len(results))

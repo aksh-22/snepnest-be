@@ -65,7 +65,7 @@
       "name": "Scan Images",
       "method": "POST",
       "path": "/scan",
-      "description": "Upload one or more images (max 20) and get the highest cosine similarity score per image against in-memory reference embeddings loaded at startup.",
+      "description": "Upload one or more images (max 20) with a full file path per image. Returns the highest cosine similarity score per image against in-memory reference embeddings loaded at startup.",
       "folder": "Scanner",
       "body": {
         "mode": "formdata",
@@ -75,6 +75,12 @@
             "type": "file",
             "src": [],
             "description": "Image files to scan (JPEG, PNG, etc.). Add multiple rows with the same key."
+          },
+          {
+            "key": "paths",
+            "type": "text",
+            "value": "",
+            "description": "Full client file path for each image. Add one row per file, in the same order as files."
           }
         ]
       },
@@ -85,10 +91,14 @@
         "pm.test('Response shape matches status', function () {",
         "    const json = pm.response.json();",
         "    if (pm.response.code === 200) {",
-        "        pm.expect(json).to.have.property('scores');",
+        "        pm.expect(json).to.have.property('results');",
         "        pm.expect(json).to.have.property('count');",
-        "        pm.expect(json.scores).to.be.an('array');",
-        "        pm.expect(json.count).to.eql(json.scores.length);",
+        "        pm.expect(json.results).to.be.an('array');",
+        "        pm.expect(json.count).to.eql(json.results.length);",
+        "        json.results.forEach(function (result) {",
+        "            pm.expect(result).to.have.property('path');",
+        "            pm.expect(result).to.have.property('score');",
+        "        });",
         "    } else {",
         "        pm.expect(json).to.have.property('detail');",
         "    }",

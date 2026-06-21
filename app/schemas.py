@@ -13,6 +13,11 @@ class EmbedResponse(BaseModel):
     reference_count: int | None = None
 
 
+class ScanResult(BaseModel):
+    path: str
+    score: float
+
+
 class ScanResponse(BaseModel):
-    scores: list[float]
+    results: list[ScanResult]
     count: int
