@@ -1,0 +1,71 @@
+{
+  "info": {
+    "name": "SnapNest API",
+    "description": "Postman collection generated from this repository.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "App",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Check server status and CLIP model load state."
+          }
+        }
+      ]
+    },
+    {
+      "name": "CLIP",
+      "item": [
+        {
+          "name": "Embed Images",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/embed",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "embed"
+              ]
+            },
+            "description": "Upload one or more images (max 20) and get 512-dim L2-normalized CLIP embeddings.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "files",
+                  "type": "file",
+                  "src": [],
+                  "description": "Image files to embed (JPEG, PNG, etc.). Add multiple rows with the same key."
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000",
+      "type": "string"
+    }
+  ]
+}

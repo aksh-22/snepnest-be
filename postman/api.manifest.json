@@ -1,0 +1,48 @@
+{
+  "_conventions": {
+    "requestNames": "Use descriptive names only. Do not append HTTP method suffixes such as (GET) or (POST)—set \"method\" on each request instead; Postman already shows the verb in the UI."
+  },
+  "collectionName": "SnapNest API",
+  "description": "Postman collection generated from this repository.",
+  "baseUrlVariable": "baseUrl",
+  "baseUrlDefault": "http://127.0.0.1:8000",
+  "environment": {
+    "name": "SnapNest - Local",
+    "values": [
+      {
+        "key": "baseUrl",
+        "value": "http://127.0.0.1:8000",
+        "enabled": true,
+        "type": "default",
+        "description": "FastAPI base URL (no trailing slash)."
+      }
+    ]
+  },
+  "requests": [
+    {
+      "name": "Health",
+      "method": "GET",
+      "path": "/health",
+      "description": "Check server status and CLIP model load state.",
+      "folder": "App"
+    },
+    {
+      "name": "Embed Images",
+      "method": "POST",
+      "path": "/embed",
+      "description": "Upload one or more images (max 20) and get 512-dim L2-normalized CLIP embeddings.",
+      "folder": "CLIP",
+      "body": {
+        "mode": "formdata",
+        "formdata": [
+          {
+            "key": "files",
+            "type": "file",
+            "src": [],
+            "description": "Image files to embed (JPEG, PNG, etc.). Add multiple rows with the same key."
+          }
+        ]
+      }
+    }
+  ]
+}

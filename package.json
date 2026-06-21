@@ -1,0 +1,8 @@
+{
+  "name": "snapnest-be",
+  "private": true,
+  "scripts": {
+    "postman:generate": "node scripts/generate-postman-collection.mjs && node scripts/generate-postman-environment.mjs",
+    "postman:sync": "npm run postman:generate && node scripts/sync-postman-collection.mjs"
+  }
+}
