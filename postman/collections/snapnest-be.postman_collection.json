@@ -44,7 +44,7 @@
                 "embed"
               ]
             },
-            "description": "Upload one or more images (max 20) and get 512-dim L2-normalized CLIP embeddings.",
+            "description": "Upload one or more images (max 20) and get 512-dim L2-normalized CLIP embeddings. Optionally pass category_name to append embeddings to references/<category_name>.npy.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -53,10 +53,35 @@
                   "type": "file",
                   "src": [],
                   "description": "Image files to embed (JPEG, PNG, etc.). Add multiple rows with the same key."
+                },
+                {
+                  "key": "category_name",
+                  "type": "text",
+                  "value": "",
+                  "description": "Optional. When set, embeddings are saved under references/<category_name>.npy (appended if the file already exists). Response includes saved_category and reference_count."
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Response has embeddings', function () {",
+                  "    const json = pm.response.json();",
+                  "    pm.expect(json).to.have.property('embeddings');",
+                  "    pm.expect(json).to.have.property('dim', 512);",
+                  "    pm.expect(json).to.have.property('count');",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

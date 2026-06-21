@@ -1,10 +1,11 @@
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, Form, HTTPException
 
 from app.clip_engine.instance import clip_engine
 from app.clip_engine.model import EMBED_DIM
 from app.dependencies import MAX_EMBED_IMAGES, image_uploads, require_clip_loaded
+from app.reference_manager.instance import reference_manager
 from app.schemas import EmbedResponse, HealthResponse
 
 
@@ -26,14 +27,29 @@ def health(_: None = Depends(require_clip_loaded)) -> HealthResponse:
 async def embed_images(
     _: None = Depends(require_clip_loaded),
     images_bytes: list[bytes] = Depends(image_uploads(MAX_EMBED_IMAGES)),
+    category_name: str | None = Form(None),
 ) -> EmbedResponse:
     try:
         embeddings = clip_engine.embed_images(images_bytes)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Invalid image: {exc}") from exc
 
+    saved_category: str | None = None
+    reference_count: int | None = None
+    if category_name is not None:
+        try:
+            saved_category, reference_count = reference_manager.append_embeddings(
+                category_name, embeddings
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except OSError as exc:
+            raise HTTPException(status_code=500, detail=f"Failed to save reference: {exc}") from exc
+
     return EmbedResponse(
         embeddings=embeddings,
         dim=EMBED_DIM,
         count=len(embeddings),
+        saved_category=saved_category,
+        reference_count=reference_count,
     )
