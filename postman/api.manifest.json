@@ -60,6 +60,40 @@
         "    pm.expect(json).to.have.property('count');",
         "});"
       ]
+    },
+    {
+      "name": "Scan Images",
+      "method": "POST",
+      "path": "/scan",
+      "description": "Upload one or more images (max 20) and get the highest cosine similarity score per image against in-memory reference embeddings loaded at startup.",
+      "folder": "Scanner",
+      "body": {
+        "mode": "formdata",
+        "formdata": [
+          {
+            "key": "files",
+            "type": "file",
+            "src": [],
+            "description": "Image files to scan (JPEG, PNG, etc.). Add multiple rows with the same key."
+          }
+        ]
+      },
+      "tests": [
+        "pm.test('Status is 200 or 503', function () {",
+        "    pm.expect([200, 503]).to.include(pm.response.code);",
+        "});",
+        "pm.test('Response shape matches status', function () {",
+        "    const json = pm.response.json();",
+        "    if (pm.response.code === 200) {",
+        "        pm.expect(json).to.have.property('scores');",
+        "        pm.expect(json).to.have.property('count');",
+        "        pm.expect(json.scores).to.be.an('array');",
+        "        pm.expect(json.count).to.eql(json.scores.length);",
+        "    } else {",
+        "        pm.expect(json).to.have.property('detail');",
+        "    }",
+        "});"
+      ]
     }
   ]
 }

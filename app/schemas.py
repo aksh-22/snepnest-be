@@ -11,3 +11,8 @@ class EmbedResponse(BaseModel):
     count: int
     saved_category: str | None = None
     reference_count: int | None = None
+
+
+class ScanResponse(BaseModel):
+    scores: list[float]
+    count: int

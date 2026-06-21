@@ -6,6 +6,7 @@ from fastapi import File, HTTPException, UploadFile
 from app.clip_engine.instance import clip_engine
 
 MAX_EMBED_IMAGES = 20
+MAX_SCAN_IMAGES = 20
 
 
 def require_clip_loaded() -> None:

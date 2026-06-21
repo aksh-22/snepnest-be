@@ -4,14 +4,21 @@ from fastapi import Depends, FastAPI, Form, HTTPException
 
 from app.clip_engine.instance import clip_engine
 from app.clip_engine.model import EMBED_DIM
-from app.dependencies import MAX_EMBED_IMAGES, image_uploads, require_clip_loaded
+from app.dependencies import (
+    MAX_EMBED_IMAGES,
+    MAX_SCAN_IMAGES,
+    image_uploads,
+    require_clip_loaded,
+)
 from app.reference_manager.instance import reference_manager
-from app.schemas import EmbedResponse, HealthResponse
+from app.scanner.instance import scanner
+from app.schemas import EmbedResponse, HealthResponse, ScanResponse
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     clip_engine.load()
+    scanner.load_references()
     yield
 
 
@@ -38,9 +45,10 @@ async def embed_images(
     reference_count: int | None = None
     if category_name is not None:
         try:
-            saved_category, reference_count = reference_manager.append_embeddings(
+            saved_category, reference_count, combined = reference_manager.append_embeddings(
                 category_name, embeddings
             )
+            scanner.update_category(saved_category, combined)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         except OSError as exc:
@@ -53,3 +61,18 @@ async def embed_images(
         saved_category=saved_category,
         reference_count=reference_count,
     )
+
+
+@app.post("/scan", response_model=ScanResponse)
+async def scan_images(
+    _: None = Depends(require_clip_loaded),
+    images_bytes: list[bytes] = Depends(image_uploads(MAX_SCAN_IMAGES)),
+) -> ScanResponse:
+    try:
+        scores = scanner.scan_images(images_bytes)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=400, detail=f"Invalid image: {exc}") from exc
+
+    return ScanResponse(scores=scores, count=len(scores))
